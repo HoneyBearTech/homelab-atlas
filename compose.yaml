@@ -308,7 +308,7 @@ services:
   dozzle:
     <<: *hardened
     profiles: [logs]
-    image: amir20/dozzle:v11.4.1@sha256:915a5acf91b01bb4d11de1fde7e30d55646211240269e4404c03a6f71c5fc91e
+    image: amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9
     container_name: dozzle
     restart: unless-stopped
     command: agent

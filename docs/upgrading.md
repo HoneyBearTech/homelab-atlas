@@ -8,8 +8,8 @@ instead, where the merge is the upgrade ([Following `main`](#following-main)).
 ## Before you upgrade
 
 1. Read the release notes (the `CHANGELOG.md` section) for every release between yours and the new one, and
-   the apps' own release notes for any major version bump. Renovate's major updates merge automatically, so on
-   a server that follows `main` they arrive without a merge by hand. Anything under **Upgrading** needs action.
+   the apps' own release notes for any major version bump. Renovate never merges a new major version of an
+   app: its pull request waits for you. Anything under **Upgrading** needs action.
 2. Verify the new release ([verifying-releases.md](verifying-releases.md)).
 
 ## Backing up

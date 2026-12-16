@@ -3,6 +3,24 @@
 Decisions about how homelab-atlas is built and maintained, newest first. Each entry says what was decided, why,
 and what was considered and rejected.
 
+## 2026-12-16: Renovate gets all of Monday, and app majors wait
+
+Job `renovate-all-monday`.
+
+**Decision.** Renovate's `schedule` covers the whole of Monday instead of 06:00 to 10:00 UTC. New
+major versions of the apps are no longer merged by Renovate (`automerge` is false for them); their
+pull requests wait for the maintainer. This replaces the earlier decision to merge majors
+automatically.
+
+**Why.** A schedule only says when Renovate may open pull requests; the hosted app decides when it
+runs, every few hours for an active repository and about once a day for one where no Renovate pull
+request has merged yet. A window of a few hours was missed, in some weeks or every week, and the
+updates stayed on the Dependency Dashboard as "Awaiting Schedule". With the window fixed, the
+waiting majors would otherwise have merged unattended, and a major can migrate data one way.
+
+**Turned down.** No schedule at all: updates would arrive, and deploy, on any day instead of once a
+week.
+
 ## 2026-11-20: Renovate's lock-file refresh is off (renovate-lock-refresh, #122)
 
 **Decided:** `lockFileMaintenance` is turned off for the pip-compile manager in `.github/renovate.json5`.

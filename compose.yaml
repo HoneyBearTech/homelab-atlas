@@ -344,7 +344,7 @@ services:
   autoheal:
     <<: *hardened
     profiles: [autoheal]
-    image: ghcr.io/tmknight/docker-autoheal:0.14.1@sha256:783c39074238202750c75719f5b0762c03b2a7331056719b598b9506316c27c1
+    image: ghcr.io/tmknight/docker-autoheal:0.14.2@sha256:60e97906dbd0c8db155206a01f61169f08fbc2320f97d235512dba9c8a009ed0
     container_name: autoheal
     restart: unless-stopped
     read_only: true

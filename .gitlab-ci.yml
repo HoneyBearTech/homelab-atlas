@@ -51,7 +51,7 @@ mirror:
 compose-config:
   extends: .checks
   stage: config
-  image: docker:29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1
+  image: docker:29.10.1-cli@sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9c4e235e82b39737183967
   script:
     - cp .env.example .env
     - docker compose --profile '*' config --quiet

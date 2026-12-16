@@ -8,6 +8,9 @@ All notable changes to homelab-atlas are documented here. The format follows
 
 ### Changed
 
+- Renovate may open its weekly updates during the whole of Monday instead of only 06:00 to 10:00 UTC, a window
+  its runs could miss. New major versions of the apps no longer merge by themselves: Renovate opens the pull
+  request and the maintainer merges it.
 - Renovate's periodic refresh of the whole `requirements-dev.txt` is off, so tool updates can't skip the three-day
   wait: the tools move one at a time through ordinary updates, which wait.
 - autoheal is now `ghcr.io/tmknight/docker-autoheal` 0.14.1 (pinned by digest, run as `65534:65534`) instead of

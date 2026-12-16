@@ -23,9 +23,9 @@
     enabled: true,
   },
 
-  // Mondays from 06:00 UTC.
+  // All of Monday (UTC): Renovate runs only every few hours, so a shorter window can pass without a run.
   timezone: "Etc/UTC",
-  schedule: ["* 6-9 * * 1"],
+  schedule: ["* * * * 1"],
   assignees: ["HoneyBearTech"],
 
   // The main ruleset requires signed commits and a DCO sign-off on each one: commits made through GitHub's API are
@@ -33,10 +33,9 @@
   platformCommit: "enabled",
   commitBody: "Signed-off-by: {{{gitAuthor}}}",
 
-  // Patch, minor and major updates and image rebuilds (a new digest under the same tag) are squash-merged by GitHub
-  // once every required check has passed (docs/dependencies.md). A merge deploys: the server's
-  // pull agent applies main within minutes, so a major, which can migrate an app's database one way, arrives
-  // unattended with the nightly backup behind it.
+  // Updates and image rebuilds (a new digest under the same tag) are squash-merged by GitHub once every required check
+  // has passed (docs/dependencies.md). A merge deploys: the server's pull agent applies main within minutes, so a new
+  // major of an app image, which can migrate its database one way, waits for the maintainer (the last rule below).
   automerge: true,
   automergeType: "pr",
   automergeStrategy: "squash",
@@ -137,6 +136,13 @@
       matchPackageNames: ["lscr.io/linuxserver/**"],
       matchCurrentValue: "/^version-/",
       versioning: "regex:^version-v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?$",
+    },
+    {
+      // A new major version of an app image can migrate its data one way, and a merge deploys it: Renovate opens the
+      // pull request and the maintainer merges it, after reading the release notes and taking a backup.
+      matchManagers: ["docker-compose"],
+      matchUpdateTypes: ["major"],
+      automerge: false,
     },
   ],
 }

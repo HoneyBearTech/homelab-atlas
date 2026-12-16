@@ -39,17 +39,17 @@ header), so a tool's new dependencies and all hashes come with the pull request.
 
 ## Tracking dependencies
 
-- **Renovate** ([`.github/renovate.json5`](../.github/renovate.json5)) checks weekly (Mondays, 06:00 to 10:00 UTC)
-  for new image versions in the Compose file, new tool versions (re-locking `requirements-dev.txt` with
-  pip-compile), new Action versions, new pre-commit hook versions and new digests of the images that workflow
-  steps, the pre-commit config and the backup scripts run, and opens a pull request for each. It reads
-  `compose.yaml`, `requirements-dev.txt`, the workflows, `.gitlab-ci.yml`,
-  `.pre-commit-config.yaml` and `scripts/*.sh`, and nothing else. Its commits are made through
-  GitHub's API, so they're signed, and carry a DCO sign-off. Dependabot alerts stay on; Dependabot no longer opens
-  version updates.
-- **Patch, minor and major updates merge automatically**: Renovate turns on GitHub's auto-merge for each of its
-  pull requests, so they're squash-merged once every required check has passed (CI with the Compose policy check,
-  CodeQL, dependency review, DCO). Nothing skips a check, and a failing update stays open for the maintainer.
+- **Renovate** ([`.github/renovate.json5`](../.github/renovate.json5)) checks weekly (all of Monday, UTC: it runs only
+  every few hours, so a shorter window can pass without a run) for new image versions in the Compose file, new tool
+  versions (re-locking `requirements-dev.txt` with pip-compile), new Action versions, new pre-commit hook versions and
+  new digests of the images that workflow steps, the pre-commit config and the backup scripts run, and opens a pull
+  request for each. It reads `compose.yaml`, `requirements-dev.txt`, the workflows, `.gitlab-ci.yml`,
+  `.pre-commit-config.yaml` and `scripts/*.sh`, and nothing else. Its commits are made through GitHub's API, so they're
+  signed, and carry a DCO sign-off. Dependabot alerts stay on; Dependabot no longer opens version updates.
+- **Updates merge automatically**, except new major versions of the apps (below): Renovate turns on GitHub's auto-merge
+  for each of its pull requests, so they're squash-merged once every required check has passed (CI with the Compose
+  policy check, CodeQL, dependency review, DCO). Nothing skips a check, and a failing update stays open for the
+  maintainer.
 - **Image rebuilds are proposed, and merge, like any other update**: a new digest under the same tag (a rebuild of
   the same app version, with newer base packages), busybox included, except that they
   skip the three-day wait (below).
@@ -72,11 +72,12 @@ header), so a tool's new dependencies and all hashes come with the pull request.
   which always points at the newest build of that app version; Renovate reads it with a version scheme of its own
   (`packageRules` in its configuration) and never proposes the build tags (`6.4.4.10685-ls320`). With the
   `version-` tag it proposes both new app versions and rebuilds (a new digest under the same tag). socket-proxy uses its bare version tag (`3.4.6`) for the same reason.
-- **Major updates merge automatically too** (the maintainer's decision, 2026-10-14), and so reach the server
-  unattended. A new major version can migrate its database one way: the nightly
-  [scheduled backup](installing.md#scheduled-backups) and a revert pull request are the way back, and a revert alone
-  doesn't undo the migration, so the service's data is restored from the backup
-  ([upgrading.md](upgrading.md#rolling-back)).
+- **A new major version of an app waits for the maintainer** (since 2026-12-16; they merged automatically before):
+  Renovate opens its pull request and never merges it. It can migrate its database one way, so read the release notes
+  and take a backup before merging. The [scheduled backup](installing.md#scheduled-backups) and a revert pull request
+  are the way back, and a revert alone doesn't undo the migration, so the service's data is restored from the backup
+  ([upgrading.md](upgrading.md#rolling-back)). Majors of the tools, hooks, Actions and CI images still merge
+  automatically.
 - **A merge deploys.** The maintainer's server follows `main` with a pull agent, so every merge, the automatic
   ones included, reaches it within about two minutes ([upgrading.md](upgrading.md#following-main)).
 - **Dependency review** ([`.github/workflows/dependency-review.yml`](../.github/workflows/dependency-review.yml))

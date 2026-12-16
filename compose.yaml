@@ -171,7 +171,7 @@ services:
   # --- Subtitles ------------------------------------------------------------------------------------------------
   bazarr:
     <<: *linuxserver
-    image: lscr.io/linuxserver/bazarr:version-v1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada
+    image: lscr.io/linuxserver/bazarr:version-v1.6.3@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
     container_name: bazarr
     restart: unless-stopped
     labels:
@@ -191,7 +191,7 @@ services:
   bazarr4k:
     <<: *linuxserver
     profiles: [4k]
-    image: lscr.io/linuxserver/bazarr:version-v1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada
+    image: lscr.io/linuxserver/bazarr:version-v1.6.3@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
     container_name: bazarr4k
     restart: unless-stopped
     labels:

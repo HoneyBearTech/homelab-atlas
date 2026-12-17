@@ -16,7 +16,7 @@ setting marked required stops `docker compose` with an error naming it when it's
 | `TZ` | yes | `Etc/UTC` | Time zone (tz database name) for logs and schedules. |
 | `UMASK` | no (default `002`) | `002` | File creation mask inside the linuxserver.io apps; `002` keeps files group-writable without making them world-writable. |
 | `MEDIA_ROOT` | yes | `/srv/media` | Host directory with downloads and media on one filesystem, mounted at `/media` in Radarr, Sonarr, Lidarr, Bazarr and SABnzbd. |
-| `CONFIG_ROOT` | yes | `/srv/config` | Host directory with every app's own data, one folder per app named after its service, owned by `PUID:PGID`: `<app>/config` (settings, API key and database) for `radarr`, `radarr4k`, `sonarr`, `sonarr4k`, `lidarr`, `bazarr`, `bazarr4k`, `sabnzbd` and `recyclarr`, mounted at `/config`; Seerr's `seerr/config`, mounted at `/app/config`; and `radarr/scripts`, `radarr4k/scripts` (custom scripts), mounted at `/scripts`. Also holds Dozzle's root-owned certificate files under `dozzle/certs`. Holds every app's API key: back it up. Never inside `/var/lib/docker/volumes` ([installing.md](installing.md#where-data-lives)). |
+| `CONFIG_ROOT` | yes | `/srv/config` | Host directory with every app's own data, one folder per app named after its service, owned by `PUID:PGID`: `<app>/config` (settings, API key and database) for `radarr`, `radarr4k`, `sonarr`, `sonarr4k`, `lidarr`, `bazarr`, `bazarr4k`, `sabnzbd` and `recyclarr`, mounted at `/config`; Seerr's `seerr/config`, mounted at `/app/config`; and `radarr/scripts`, `radarr4k/scripts` (custom scripts), mounted at `/scripts`. Also holds Dozzle's root-owned certificate files under `dozzle/certs` and Recyclarr's API key under `recyclarr/secrets`. Holds every app's API key: back it up. Never inside `/var/lib/docker/volumes` ([installing.md](installing.md#where-data-lives)). |
 | `SABNZBD_INCOMPLETE_PATH` | yes | `/srv/downloads/incomplete` | Host directory where SABnzbd assembles downloads before they're complete, mounted at `/incomplete` (its temporary download folder). May be another disk or share; not backed up. |
 | `STACK_SUBNET` | no (default `172.25.0.0/16`) | `172.25.0.0/16` | Address range of the stack's own network, fixed so a host firewall rule that allows it keeps matching when Compose recreates the network ([installing.md](installing.md#firewall)). A private range no other Docker network or LAN on the host uses. Changing it recreates the network, so every service restarts. |
 | `COMPOSE_PROFILES` | no (missing or empty = the core services only) | `4k,music,requests,logs,autoheal` | The optional services to run, as Compose profiles, comma-separated (read by Compose itself, not by `compose.yaml`): `4k` (`radarr4k`, `sonarr4k`, `bazarr4k`), `music` (`lidarr`), `requests` (`seerr`), `logs` (`dozzle`), `autoheal` (`autoheal`, `socket-proxy`). `radarr`, `sonarr`, `bazarr`, `sabnzbd` and `recyclarr` always run. `.env.example` turns on every profile. Backups follow it: restore with the value the backup was taken with ([installing.md](installing.md#optional-services)). |
@@ -82,7 +82,7 @@ names another file.
 | `bazarr` | none (always runs) | `lscr.io/linuxserver/bazarr` | 6767 → 6767 | yes |
 | `bazarr4k` | `4k` | `lscr.io/linuxserver/bazarr` | 6768 → 6767 | yes |
 | `sabnzbd` | none (always runs) | `lscr.io/linuxserver/sabnzbd` | 8080 → 8080 | yes |
-| `recyclarr` | none (always runs) | `recyclarr/recyclarr` | none | no (runs daily) |
+| `recyclarr` | none (always runs) | `recyclarr/recyclarr` | none | not published (syncs daily at midnight, `TZ`) |
 | `seerr` | `requests` | `ghcr.io/seerr-team/seerr` | 5055 → 5055 | yes (requests; signs in with Plex) |
 | `dozzle` | `logs` | `amir20/dozzle` | 7007 → 7007 | no (agent for the Dozzle hub on another host) |
 | `autoheal` | `autoheal` | `ghcr.io/tmknight/docker-autoheal` | none | no (restarts unhealthy services) |
@@ -101,6 +101,7 @@ host interface. Exact versions and digests are in [`compose.yaml`](../compose.ya
 | `/scripts` | `CONFIG_ROOT/<app>/scripts` | radarr, radarr4k |
 | `/incomplete` | `SABNZBD_INCOMPLETE_PATH` | sabnzbd |
 | `/var/run/docker.sock` (read-only) | the Docker socket | dozzle, socket-proxy (allowed exceptions, see below) |
+| `/run/secrets/recyclarr_api_key` (read-only; Docker secret) | `CONFIG_ROOT/recyclarr/secrets/api_key`, owned by `PUID:PGID` ([installing.md](installing.md#recyclarrs-api-key)) | recyclarr (`RECYCLARR_API_KEY_FILE` points at it) |
 | `/run/secrets/dozzle_cert`, `/run/secrets/dozzle_key` (read-only; Docker secrets) | `CONFIG_ROOT/dozzle/certs/dozzle_cert.pem` and `dozzle_key.pem`, owned by root ([installing.md](installing.md#dozzles-certificate)) | dozzle (`DOZZLE_CERT`, `DOZZLE_KEY` point at them) |
 
 `socket-proxy` and `autoheal` share the internal network `docker-proxy`, which has no route out and nothing

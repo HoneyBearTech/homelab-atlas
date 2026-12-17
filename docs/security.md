@@ -56,7 +56,7 @@ with every optional profile on and once with the core services only; the policy 
 | Service | Capabilities added back | Read-only root filesystem | Why |
 | --- | --- | --- | --- |
 | radarr, radarr4k, sonarr, sonarr4k, lidarr, bazarr, bazarr4k, sabnzbd | `CHOWN`, `DAC_OVERRIDE`, `SETUID`, `SETGID`, `KILL` | no, tried again (see below) | The linuxserver.io init (s6) runs as root: it takes ownership of `/config` and the app's own directories for `PUID:PGID` (`CHOWN`; it must enter directories it doesn't own to do so, `DAC_OVERRIDE`), starts the app as that user (`SETUID`, `SETGID`) and signals it to stop (`KILL`; without it every stop waits for Docker's timeout and kills the app). Their root stays writable: s6-overlay runs its init from `/run`, which a tmpfs mounts without exec, and the init rewrites `/etc/passwd` for `PUID` |
-| recyclarr | none | yes (`/tmp` in memory) | Runs as `PUID:PGID` and writes only its config directory, and its crontab to `/tmp` |
+| recyclarr | none | yes (`/tmp` in memory) | Runs as `PUID:PGID` and writes only its config directory and `/tmp`. Its API and web page (port 7982, with an API key) and its health and metrics port (7983, without one) aren't published: only the stack's own network reaches them |
 | seerr | none | yes (`/tmp` in memory) | Runs as `PUID:PGID` (Node under `init`) and writes only its config directory |
 | dozzle | none | yes (`/tmp`, `/data` in memory) | Reads the Docker socket and its certificate and key, all owned by root; writes only its address file to `/tmp` and the notification settings the Dozzle hub sends it to `/data`. The hub keeps those settings and sends them again each time it starts (an agent restarted while the hub runs has none until then) |
 | autoheal | none | yes | Only talks to socket-proxy; runs as `65534:65534` (nobody) |
@@ -136,6 +136,7 @@ maintainer. The one added call is `GET /info` (`INFO: 1` on the proxy): read-onl
 | App API keys, UI logins | each app's config directory (`CONFIG_ROOT/<app>/config`) | the repository, `.env`, issues, logs you paste |
 | Usenet provider and indexer credentials | SABnzbd's and the apps' config directories | same |
 | Radarr and Sonarr API keys for Recyclarr | `CONFIG_ROOT/recyclarr/config` (`recyclarr.yml` or its secrets file) | same |
+| Recyclarr's own API key (it can start syncs and change its instances) | `CONFIG_ROOT/recyclarr/secrets/api_key` (`PUID`, mode `400`) | same, and the stack's backups |
 | Seerr's API key (it acts as Seerr's admin: there is no read-only key), its Plex token, and the Radarr and Sonarr API keys it uses | `CONFIG_ROOT/seerr/config` (`settings.json`) | same |
 | autoheal's webhook URL | `autoheal.env` (mode `600`, gitignored) | same |
 | Seerr's PostgreSQL password (when its database is on a server) | `seerr.env` (mode `600`, gitignored); readable with `docker inspect` by root and the `docker` group | same |

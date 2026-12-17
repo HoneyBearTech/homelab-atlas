@@ -75,7 +75,7 @@ Settings come from `.env` (template [`.env.example`](.env.example)), which holds
 | `TZ` | `Etc/UTC` | Time zone |
 | `UMASK` | `002` | File creation mask inside the linuxserver.io apps |
 | `MEDIA_ROOT` | `/srv/media` | Downloads and media on one filesystem (`/media`), so imports are hardlinks or instant moves |
-| `CONFIG_ROOT` | `/srv/config` | Every app's data, one folder per app: `<app>/config` (settings, API key and database; Seerr mounts at `/app/config`, other apps at `/config`), Radarr's `<app>/scripts`, and Dozzle's root-owned `dozzle/certs`, owned by `PUID:PGID` except the certificates. Contains API keys: back it up. Never inside `/var/lib/docker/volumes` |
+| `CONFIG_ROOT` | `/srv/config` | Every app's data, one folder per app: `<app>/config` (settings, API key and database; Seerr mounts at `/app/config`, other apps at `/config`), Radarr's `<app>/scripts`, Recyclarr's API key in `recyclarr/secrets`, and Dozzle's root-owned `dozzle/certs`, owned by `PUID:PGID` except the certificates. Contains API keys: back it up. Never inside `/var/lib/docker/volumes` |
 | `SABNZBD_INCOMPLETE_PATH` | `/srv/downloads/incomplete` | SABnzbd's temporary download folder (`/incomplete`); may be another disk |
 
 Ports, volumes and labels: [docs/interfaces.md](docs/interfaces.md).

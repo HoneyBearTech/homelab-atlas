@@ -117,9 +117,14 @@ mkdir -p "$SABNZBD_INCOMPLETE_PATH" "$CONFIG_ROOT"/radarr/scripts "$CONFIG_ROOT"
 for app in radarr radarr4k sonarr sonarr4k lidarr bazarr bazarr4k sabnzbd recyclarr seerr; do
   mkdir -p "$CONFIG_ROOT/$app/config"
 done
+mkdir -p -m 700 "$CONFIG_ROOT/recyclarr/secrets"
+(umask 077; openssl rand -hex 32 >"$CONFIG_ROOT/recyclarr/secrets/api_key")
 docker compose config --quiet
 docker compose pull
 ```
+
+The last `openssl` line makes Recyclarr a new API key ([installing.md](installing.md#recyclarrs-api-key)): the old one
+isn't in the backup, and nothing else uses it.
 
 With the `logs` profile, put the Dozzle agent's certificate and key back from your password manager, owned by root,
 as [installing.md](installing.md#dozzles-certificate) describes: they aren't in the backup, and without them the
@@ -147,6 +152,7 @@ should be found. Check Recyclarr's log after its next run (`docker compose logs 
 - **The apps' posters** (`/config/MediaCover`): left out of backups; the apps download them again.
 - **The Dozzle agent's certificate and key** (`CONFIG_ROOT/dozzle/certs`): never backed up; they come from your
   password manager (step 4).
+- **Recyclarr's API key** (`CONFIG_ROOT/recyclarr/secrets`): never backed up; step 4 makes a new one.
 - **Other machines' view of this one**: if the host's address changed, update whatever calls these apps by
   address (the indexer manager, the media server, a reverse proxy, dashboards).
 

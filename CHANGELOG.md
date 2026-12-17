@@ -8,6 +8,9 @@ All notable changes to homelab-atlas are documented here. The format follows
 
 ### Changed
 
+- Recyclarr is now 9.1.0 (from 8.8.1). It runs as a server instead of a cron job and still syncs daily at midnight.
+  It reads an API key from a Docker secret, its health check asks the server, and the `RECYCLARR_CREATE_CONFIG`
+  setting, which version 9 ignores, is gone. Its API and web page aren't published.
 - Renovate may open its weekly updates during the whole of Monday instead of only 06:00 to 10:00 UTC, a window
   its runs could miss. New major versions of the apps no longer merge by themselves: Renovate opens the pull
   request and the maintainer merges it.
@@ -55,6 +58,10 @@ All notable changes to homelab-atlas are documented here. The format follows
 
 ### Upgrading
 
+- **Make Recyclarr's API key in `CONFIG_ROOT/recyclarr/secrets/api_key` before deploying this**
+  ([docs/installing.md](docs/installing.md#recyclarrs-api-key)), and have a backup: version 9 doesn't start without
+  the key, and it moves its saved state, so the way back to version 8 is restoring Recyclarr's config directory. It
+  also needs an x86-64 processor with SSE4.2 and POPCNT, which some virtual machine CPU types hide.
 - **Add `COMPOSE_PROFILES=4k,music,requests,logs,autoheal` to `.env` before deploying this** (or only the profiles
   you use; see below). Without it Compose manages only Radarr, Sonarr, Bazarr, SABnzbd and Recyclarr: the other
   containers keep running as they are, but deploys stop updating them (Renovate's updates of those apps never reach

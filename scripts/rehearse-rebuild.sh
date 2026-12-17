@@ -360,8 +360,11 @@ for attempt in 1 2 3 4; do
   sleep $((attempt * 20))
 done
 
-# The Dozzle agent's certificate and key, made with `dozzle generate-certs` and owned by root, as on a host.
 config_root=$(sed -n 's/^CONFIG_ROOT=//p' "$old/.env")
+# Recyclarr's API key, made by the user the apps run as, as on a host. It isn't backed up: the doc makes a new one.
+(umask 077 && mkdir -p "$config_root/recyclarr/secrets" && od -An -N32 -tx1 /dev/urandom | tr -d ' \n' \
+  >"$config_root/recyclarr/secrets/api_key")
+# The Dozzle agent's certificate and key, made with `dozzle generate-certs` and owned by root, as on a host.
 has_dozzle=false
 if grep -qx dozzle <<<"$services"; then
   has_dozzle=true

@@ -23,6 +23,7 @@ database in `CONFIG_ROOT/<app>/config`, anything else of its own beside that (`C
 | --- | --- | --- |
 | Each app's settings, API key and database | its config directory, `CONFIG_ROOT/<app>/config` (radarr, radarr4k, sonarr, sonarr4k, lidarr, bazarr, bazarr4k, sabnzbd) | `/config` |
 | Recyclarr's config (`recyclarr.yml`) | `CONFIG_ROOT/recyclarr/config` | `/config` |
+| Recyclarr's API key (not backed up; [below](#recyclarrs-api-key)) | `CONFIG_ROOT/recyclarr/secrets/api_key` | `/run/secrets/recyclarr_api_key`, read-only |
 | Seerr's settings, API key and database (its `logs` folder isn't backed up) | `CONFIG_ROOT/seerr/config` | `/app/config` |
 | Radarr's custom scripts | `CONFIG_ROOT/radarr/scripts`, `CONFIG_ROOT/radarr4k/scripts` | `/scripts` |
 | Downloads and media | `MEDIA_ROOT` | `/media` |
@@ -33,7 +34,7 @@ database in `CONFIG_ROOT/<app>/config`, anything else of its own beside that (`C
 $CONFIG_ROOT/
   radarr/{config,scripts}/  radarr4k/{config,scripts}/
   sonarr/config/  sonarr4k/config/  lidarr/config/  bazarr/config/  bazarr4k/config/  sabnzbd/config/
-  recyclarr/config/  seerr/config/  dozzle/certs/
+  recyclarr/{config,secrets}/  seerr/config/  dozzle/certs/
 ```
 
 Only the folders of the services you run are needed ([Optional services](#optional-services)): without the `4k`
@@ -69,8 +70,9 @@ as `PUID:PGID` without capabilities, can't write to that.
    `seerr.env.example` (mode `600`) to keep Seerr's database on a PostgreSQL server ([interfaces.md](interfaces.md)).
 3. Create the host directories as the `PUID` user (`MEDIA_ROOT`, `SABNZBD_INCOMPLETE_PATH` and each folder under
    `CONFIG_ROOT` in the layout above, for the services you run; the [quick start](quick-start.md) has the
-   commands), and, with the `logs` profile, put the Dozzle agent's certificate and key in `CONFIG_ROOT/dozzle/certs`
-   as root ([below](#dozzles-certificate)), then `docker compose up -d`.
+   commands), make Recyclarr's API key ([below](#recyclarrs-api-key)), and, with the `logs` profile, put the Dozzle
+   agent's certificate and key in `CONFIG_ROOT/dozzle/certs` as root ([below](#dozzles-certificate)), then `docker
+   compose up -d`.
 
 **Adopting existing containers.** If the apps already run on the host (for example from a Portainer stack), copy
 each app's config into its config directory (Recyclarr's into `CONFIG_ROOT/recyclarr/config`, Radarr's scripts into
@@ -155,6 +157,22 @@ sudo ufw allow from 172.25.0.0/16
 
 The maintainer's server runs `main` rather than a release, and deploys every merge by itself
 ([upgrading.md](upgrading.md#following-main)). For your own setup, a release is the safer choice.
+
+## Recyclarr's API key
+
+Recyclarr runs as a server and doesn't start without an API key of at least 32 characters. It reads the key from
+`CONFIG_ROOT/recyclarr/secrets/api_key` (a Docker secret), owned by `PUID:PGID`, the user it runs as. From the
+checkout, before the first start:
+
+```sh
+. <(grep -E '^(PUID|PGID|CONFIG_ROOT)=' .env)
+sudo install -d -m 700 -o "$PUID" -g "$PGID" "$CONFIG_ROOT/recyclarr/secrets"
+openssl rand -hex 32 | sudo install -m 400 -o "$PUID" -g "$PGID" /dev/stdin "$CONFIG_ROOT/recyclarr/secrets/api_key"
+```
+
+Only commands run inside the container use the key (`docker compose exec recyclarr recyclarr sync`), and they read
+the same file. The server's API and web page (port 7982) aren't published, so nothing outside the stack's network
+reaches them. The key isn't backed up: make a new one the same way on a new host, or to replace it.
 
 ## Dozzle's certificate
 

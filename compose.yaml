@@ -1,8 +1,9 @@
 # The Atlas stack. Every setting comes from .env (template: .env.example; reference: docs/interfaces.md); autoheal's
 # optional webhook from autoheal.env (template: autoheal.env.example), Seerr's optional PostgreSQL settings from
-# seerr.env (template: seerr.env.example), and the Dozzle agent's certificate and key from files under
-# CONFIG_ROOT/dozzle/certs (Docker secrets, at the end). Each app keeps its settings, API key and database in its
-# config directory, CONFIG_ROOT/<app>/config, mounted at /config, and any other folder of its own beside it
+# seerr.env (template: seerr.env.example), and Recyclarr's API key and the Dozzle agent's certificate and key from files
+# under CONFIG_ROOT/recyclarr/secrets and CONFIG_ROOT/dozzle/certs (Docker secrets, at the end). Each app keeps its
+# settings, API key and database in its config directory, CONFIG_ROOT/<app>/config, mounted at /config, and any other
+# folder of its own beside it
 # (Radarr's scripts in CONFIG_ROOT/radarr/scripts). No app data lives in a Docker volume, and no
 # setting may point into /var/lib/docker/volumes: `docker volume prune` deletes a volume no container mounts as one,
 # even one whose _data folder a service bind-mounts (docs/installing.md#where-data-lives). scripts/backup.sh backs
@@ -239,23 +240,27 @@ services:
   # --- Quality profiles (TRaSH Guides) --------------------------------------------------------------------------
   recyclarr:
     <<: *hardened
-    image: recyclarr/recyclarr:8.8.1@sha256:3e9c41b9ec29bbf65fe846864058730d321a21f7695d8c0d9437b73e34d50ad9
+    image: recyclarr/recyclarr:9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
     container_name: recyclarr
     restart: unless-stopped
-    # Writes only its config directory, and its crontab to /tmp.
+    # Writes only its config directory and /tmp.
     read_only: true
     tmpfs:
       - /tmp
     labels:
       autoheal.monitor.enable: "true"
-    # Recyclarr has no web server; it's healthy while its scheduler (supercronic) runs.
+    # A server that syncs every day at midnight (TZ). Its API and web page (7982) aren't published: the syncs don't
+    # need them, and the CLI runs inside the container. The health check asks its management port (7983), which opens
+    # once the server has fetched the TRaSH Guides.
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "pgrep", "-x", "supercronic"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:7983/livez"]
     user: ${PUID:?set PUID in .env}:${PGID:?set PGID in .env}
     environment:
       TZ: ${TZ:?set TZ in .env}
-      RECYCLARR_CREATE_CONFIG: "true"
+      RECYCLARR_API_KEY_FILE: /run/secrets/recyclarr_api_key
+    secrets:
+      - recyclarr_api_key
     volumes:
       # Recyclarr runs as PUID:PGID and can't take ownership of a directory: create this one as that user (Docker
       # would create it owned by root).
@@ -433,7 +438,13 @@ networks:
 # owns. Compose mounts each read-only at /run/secrets/<name>, and the agent doesn't start while one is missing, so it
 # never falls back to the built-in pair. Never committed, and never in the stack's backups (they copy read-write
 # mounts only): keep the key in a password manager.
+#
+# Recyclarr's API key: a random one, made once on the host (docs/installing.md#recyclarrs-api-key). The server doesn't
+# start without it. The file is owned by PUID, the user Recyclarr runs as. It isn't in the stack's backups either:
+# nothing else uses it, so a new host gets a new one.
 secrets:
+  recyclarr_api_key:
+    file: ${CONFIG_ROOT:?set CONFIG_ROOT in .env}/recyclarr/secrets/api_key
   dozzle_cert:
     file: ${CONFIG_ROOT:?set CONFIG_ROOT in .env}/dozzle/certs/dozzle_cert.pem
   dozzle_key:

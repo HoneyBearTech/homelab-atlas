@@ -3,6 +3,19 @@
 Decisions about how homelab-atlas is built and maintained, newest first. Each entry says what was decided, why,
 and what was considered and rejected.
 
+## 2026-12-17: Recyclarr 9 runs as a server with nothing published
+
+Job `recyclarr-9`.
+
+**Decision.** Recyclarr 9 runs as the server it now is, with an API key from a Docker secret
+(`CONFIG_ROOT/recyclarr/secrets/api_key`). Its API and web page stay unpublished. The key is left out of backups.
+
+**Why.** The daily syncs and the commands run inside the container need no published port, and the web page would be
+one more login to set up and protect. Nothing else uses the key, so a new host makes a new one.
+
+**Turned down.** `RECYCLARR_AUTH_DISABLED=true`: no key to make, but every container on the stack's network could then
+change Recyclarr's instances. Staying on version 8: it works today, but updates go to version 9.
+
 ## 2026-12-16: Renovate gets all of Monday, and app majors wait
 
 Job `renovate-all-monday`.

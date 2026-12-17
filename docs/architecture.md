@@ -14,7 +14,7 @@ upstream images, pinned by digest.
 | Lidarr | linuxserver.io | Music |
 | Bazarr, Bazarr 4K | linuxserver.io | Subtitles for what Radarr and Sonarr imported |
 | SABnzbd | linuxserver.io | Usenet download client |
-| Recyclarr | the project's own image | Syncs TRaSH Guides custom formats and quality profiles into Radarr and Sonarr on a schedule |
+| Recyclarr | the project's own image | A server that syncs TRaSH Guides custom formats and quality profiles into Radarr and Sonarr every day |
 | Seerr | the project's own image | Request front end: viewers sign in with Plex and request movies and shows, which it sends to Radarr and Sonarr (the 4K instances for 4K requests); it checks Plex, on another host, for what's already there |
 | Dozzle | the project's own image | Agent that serves the containers' logs (read through the Docker socket) to the homelab's Dozzle on another host, which shows every host's logs in one web UI |
 | autoheal | tmknight (`docker-autoheal`) | Restarts any app whose health check fails, and can post a notice to a webhook (Docker on its own only restarts a container that exits) |

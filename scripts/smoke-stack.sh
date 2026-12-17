@@ -5,6 +5,8 @@
 # (work, project, root, busybox, compose, fail). Written for bash 3.2 and later (macOS ships 3.2).
 # shellcheck shell=bash disable=SC2154 # work, project and busybox come from smoke-test.sh
 
+# Recyclarr: a throwaway API key, owned by the user it runs as, as on the host.
+#
 # The Dozzle agent: a throwaway certificate and key, made with `dozzle generate-certs` as on the host and owned by root
 # as there; then that the agent loaded them, accepts a hub presenting them and refuses one presenting the pair built
 # into every Dozzle image, and that it keeps the notification settings such a hub sends it as it starts. Skipped when
@@ -24,8 +26,20 @@ dozzle_image() { compose config --images "$dozzle_service"; }
 # The folder the agent's secrets come from: CONFIG_ROOT/dozzle/certs.
 dozzle_certs() { echo "$(sed -n 's/^CONFIG_ROOT=//p' "$work/env")/dozzle/certs"; }
 
+# Recyclarr's API key file, CONFIG_ROOT/recyclarr/secrets/api_key: made in a container, as CONFIG_ROOT belongs to PUID,
+# who may not be the caller.
+recyclarr_key() {
+  docker run --rm --network none -v "$(sed -n 's/^CONFIG_ROOT=//p' "$work/env"):/config-root" "$busybox" sh -c '
+    umask 077
+    mkdir -p /config-root/recyclarr/secrets
+    od -An -N32 -tx1 /dev/urandom | tr -d " \n" >/config-root/recyclarr/secrets/api_key
+    chown -R "$1:$2" /config-root/recyclarr/secrets' key \
+    "$(sed -n 's/^PUID=//p' "$work/env")" "$(sed -n 's/^PGID=//p' "$work/env")" </dev/null
+}
+
 smoke_prepare() {
   local certs
+  recyclarr_key
   if ! dozzle_runs; then
     echo "The Dozzle agent's profile is off; skipping its certificate"
     return 0

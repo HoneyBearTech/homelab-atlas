@@ -33,7 +33,12 @@ the `docker` group, and one directory (or mounted share) that holds both downloa
    for app in radarr radarr4k sonarr sonarr4k lidarr bazarr bazarr4k sabnzbd recyclarr seerr; do
      mkdir -p "$CONFIG_ROOT/$app/config"
    done
+   mkdir -p -m 700 "$CONFIG_ROOT/recyclarr/secrets"
+   (umask 077; openssl rand -hex 32 >"$CONFIG_ROOT/recyclarr/secrets/api_key")
    ```
+
+   The last two lines make Recyclarr's API key; it doesn't start without one
+   ([installing.md](installing.md#recyclarrs-api-key)).
 
    The Dozzle agent also needs the certificate and key it shares with your Dozzle hub, in
    `CONFIG_ROOT/dozzle/certs` and owned by root; it doesn't start without them
@@ -49,7 +54,7 @@ the `docker` group, and one directory (or mounted share) that holds both downloa
 
 5. **Finish each app's setup in its web UI** (ports in [interfaces.md](interfaces.md#ports)): turn on
    authentication first, then add the download client, root folders under `/media`, and indexers. Recyclarr
-   creates a starter `recyclarr.yml` in `CONFIG_ROOT/recyclarr/config`; add your Radarr and Sonarr URLs and API keys
-   there.
+   reads `recyclarr.yml` in `CONFIG_ROOT/recyclarr/config`: write it with your Radarr and Sonarr URLs and API keys
+   ([Recyclarr's configuration reference](https://recyclarr.dev/reference/configuration/)).
 
 To upgrade later, follow [upgrading.md](upgrading.md); it starts with a backup.

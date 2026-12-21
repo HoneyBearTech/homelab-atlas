@@ -106,7 +106,7 @@ services:
   # --- TV -------------------------------------------------------------------------------------------------------
   sonarr:
     <<: *linuxserver
-    image: lscr.io/linuxserver/sonarr:version-4.0.20.3014@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    image: lscr.io/linuxserver/sonarr:version-4.0.20.3014@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
     container_name: sonarr
     restart: unless-stopped
     labels:
@@ -128,7 +128,7 @@ services:
   sonarr4k:
     <<: *linuxserver
     profiles: [4k]
-    image: lscr.io/linuxserver/sonarr:version-4.0.20.3014@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    image: lscr.io/linuxserver/sonarr:version-4.0.20.3014@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
     container_name: sonarr4k
     restart: unless-stopped
     labels:

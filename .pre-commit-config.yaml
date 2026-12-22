@@ -37,7 +37,7 @@ repos:
         name: shellcheck
         entry: shellcheck -x
         language: python
-        additional_dependencies: [shellcheck-py==0.11.0.1]
+        additional_dependencies: [shellcheck-py==0.12.0.1]
         types: [shell]
         files: ^scripts/.*\.sh$
       - id: actionlint
